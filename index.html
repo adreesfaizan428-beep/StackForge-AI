@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StackForge AI — Boilerplate Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Geist+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #0a0b0d;
+    --bg-surface: #0f1114;
+    --bg-panel: #13161a;
+    --bg-card: #181c21;
+    --bg-card-hover: #1d2229;
+    --bg-terminal: #0d0f12;
+    --border-subtle: #1e2530;
+    --border-active: #2a3544;
+    --border-accent: #3d5a80;
+
+    --text-primary: #e2e8f0;
+    --text-secondary: #8899aa;
+    --text-muted: #4a5568;
+    --text-accent: #63b3ed;
+
+    --accent-blue: #4a9eff;
+    --accent-cyan: #00d4aa;
+    --accent-green: #4ade80;
+    --accent-amber: #fbbf24;
+    --accent-purple: #a78bfa;
+    --accent-red: #f87171;
+    --accent-orange: #fb923c;
+    --accent-pink: #f472b6;
+
+    --term-green: #22c55e;
+    --term-cyan: #06b6d4;
+    --term-yellow: #eab308;
+    --term-purple: #8b5cf6;
+    --term-red: #ef4444;
+    --term-blue: #3b82f6;
+    --term-white: #f1f5f9;
+    --term-gray: #64748b;
+    --term-orange: #f97316;
+
+    --font-code: 'JetBrains Mono', 'Geist Mono', monospace;
+    --font-ui: 'Syne', sans-serif;
+    --font-mono: 'Geist Mono', monospace;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+
+    --glow-blue: 0 0 20px rgba(74, 158, 255, 0.15);
+    --glow-cyan: 0 0 20px rgba(0, 212, 170, 0.15);
+    --glow-green: 0 0 20px rgba(74, 222, 128, 0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-code);
+    overflow: hidden;
+  }
+
+  /* ─── SCANLINE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    height: 44px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    position: relative;
+    z-index: 100;
+    flex-shrink: 0;
+  }
+
+  .topbar-dots {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: filter 0.2s;
+  }
+  .dot:hover { filter: brightness(1.3); }
+  .dot.red { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+
+  .topbar-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+
+  .logo-icon {
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .logo-text { color: var(--text-primary); }
+  .logo-text span { color: var(--accent-cyan); }
+
+  .topbar-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 8px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .tab {
+    padding: 4px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--font-code);
+    font-weight: 400;
+    white-space: nowrap;
+    transition: color 0.2s, background 0.2s;
+    border: 1px solid transparent;
+  }
+  .tab:hover { color: var(--text-secondary); }
+  .tab.active {
+    color: var(--text-accent);
+    background: rgba(74, 158, 255, 0.08);
+    border-color: var(--border-active);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border-subtle);
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-family: var(--font-code);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .version-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  /* ─── LAYOUT ─── */
+  .workspace {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    height: calc(100vh - 44px);
+    overflow: hidden;
+  }
+
+  /* ─── LEFT PANEL ─── */
+  .left-panel {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .panel-label {
+    font-size: 10px;
+    font-family: var(--font-code);
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .panel-label::before {
+    content: '//';
+    color: var(--term-purple);
+  }
+
+  .panel-title {
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.01em;
+  }
+
+  .panel-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-family: var(--font-code);
+  }
+
+  .panel-search {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px 7px 30px;
+    font-size: 12px;
+    color: var(--text-primary);
+    font-family: var(--font-code);
+    outline: none;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 12px;
+    pointer-events: none;
+  }
+
+  .search-input:focus { border-color: var(--border-active); }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  .stack-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-active) transparent;
+  }
+
+  .stack-list::-webkit-scrollbar { width: 4px; }
+  .stack-list::-webkit-scrollbar-track { background: transparent; }
+  .stack-list::-webkit-scrollbar-thumb { background: var(--border-active); border-radius: 2px; }
+
+  /* category label */
+  .category-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-family: var(--font-code);
+    padding: 6px 4px 4px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .category-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-subtle);
+  }
+
+  /* ─── STACK CARD ─── */
+  .stack-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+    cursor: pointer;
+    transition: background 0.18s, border-color 0.18s, transform 0.12s, box-shadow 0.18s;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .stack-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--card-accent, var(--accent-blue));
+    opacity: 0;
+    transition: opacity 0.2s;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+
+  .stack-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-active);
+    transform: translateX(2px);
+  }
+
+  .stack-card.checked {
+    background: rgba(74, 158, 255, 0.05);
+    border-color: var(--border-accent);
+    box-shadow: var(--glow-blue);
+  }
+
+  .stack-card.checked::before { opacity: 1; }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .card-checkbox {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--border-active);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.18s;
+    background: transparent;
+  }
+
+  .stack-card.checked .card-checkbox {
+    background: var(--accent-blue);
+    border-color: var(--accent-blue);
+  }
+
+  .check-mark {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.18s;
+    color: #000;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .stack-card.checked .check-mark {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .card-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    background: var(--icon-bg, rgba(74,158,255,0.1));
+  }
+
+  .card-info { flex: 1; min-width: 0; }
+
+  .card-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: var(--font-code);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+    line-height: 1.4;
+    font-family: var(--font-code);
+    font-weight: 300;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-family: var(--font-code);
+    font-weight: 500;
+    border: 1px solid;
+  }
+
+  /* ─── BOTTOM ACTION ─── */
+  .action-zone {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    flex-shrink: 0;
+  }
+
+  .selection-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .sel-count {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-family: var(--font-code);
+  }
+
+  .sel-count span { color: var(--accent-cyan); font-weight: 600; }
+
+  .sel-size {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-code);
+  }
+
+  .dl-btn {
+    width: 100%;
+    padding: 11px 16px;
+    background: linear-gradient(135deg, #1a3a6e, #0f2a52);
+    border: 1px solid var(--accent-blue);
+    border-radius: var(--radius-md);
+    color: var(--accent-blue);
+    font-family: var(--font-code);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.22s;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.02em;
+  }
+
+  .dl-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(74,158,255,0.15), rgba(0,212,170,0.05));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .dl-btn:hover {
+    background: linear-gradient(135deg, #1e4080, #122e5a);
+    box-shadow: 0 0 30px rgba(74,158,255,0.25);
+    transform: translateY(-1px);
+  }
+  .dl-btn:hover::before { opacity: 1; }
+
+  .dl-btn:active { transform: translateY(0); }
+
+  .dl-btn.compiling {
+    pointer-events: none;
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    animation: compiling-pulse 0.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes compiling-pulse {
+    from { box-shadow: 0 0 15px rgba(0,212,170,0.2); }
+    to { box-shadow: 0 0 35px rgba(0,212,170,0.45); }
+  }
+
+  .dl-btn.done {
+    background: linear-gradient(135deg, #0f3a22, #092a18);
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+    pointer-events: none;
+  }
+
+  .btn-progress {
+    position: absolute;
+    left: 0; bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+    transition: width 0.1s linear;
+    border-radius: 0 2px 0 0;
+  }
+
+  /* ─── RIGHT PANEL ─── */
+  .right-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-terminal);
+  }
+
+  .terminal-topbar {
+    height: 38px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .terminal-title {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: var(--font-code);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .terminal-title-icon { color: var(--term-green); font-size: 11px; }
+
+  .terminal-tabs {
+    display: flex;
+    gap: 2px;
+  }
+
+  .term-tab {
+    font-size: 11px;
+    font-family: var(--font-code);
+    padding: 3px 12px;
+    border-radius: 3px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+
+  .term-tab.active {
+    background: rgba(74,158,255,0.08);
+    border-color: var(--border-active);
+    color: var(--text-accent);
+  }
+
+  .terminal-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+  }
+
+  .term-action {
+    font-size: 10px;
+    font-family: var(--font-code);
+    padding: 3px 9px;
+    border-radius: 3px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .term-action:hover { color: var(--text-primary); border-color: var(--border-active); }
+
+  /* ─── TERMINAL BODY ─── */
+  .terminal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-active) transparent;
+    font-family: var(--font-code);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  .terminal-body::-webkit-scrollbar { width: 4px; }
+  .terminal-body::-webkit-scrollbar-track { background: transparent; }
+  .terminal-body::-webkit-scrollbar-thumb { background: var(--border-active); border-radius: 2px; }
+
+  .term-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+    animation: line-appear 0.15s ease-out both;
+  }
+
+  @keyframes line-appear {
+    from { opacity: 0; transform: translateX(-4px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .term-line.empty { height: 10px; }
+
+  .term-prompt { color: var(--term-cyan); flex-shrink: 0; }
+  .term-path { color: var(--term-purple); flex-shrink: 0; }
+  .term-branch { color: var(--term-yellow); flex-shrink: 0; }
+  .term-cmd { color: var(--term-white); }
+  .term-success { color: var(--term-green); }
+  .term-info { color: var(--term-blue); }
+  .term-warn { color: var(--term-yellow); }
+  .term-error { color: var(--term-red); }
+  .term-muted { color: var(--term-gray); }
+  .term-highlight { color: var(--term-cyan); }
+  .term-pkg { color: var(--term-orange); }
+  .term-version { color: var(--term-purple); }
+  .term-comment { color: #3d5a6e; font-style: italic; }
+  .term-section {
+    color: var(--accent-cyan);
+    border-left: 2px solid var(--accent-cyan);
+    padding-left: 10px;
+    margin: 4px 0;
+  }
+
+  .term-badge {
+    display: inline-block;
+    padding: 0px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+  .badge-info { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+  .badge-ok { background: rgba(34,197,94,0.15); color: #86efac; border: 1px solid rgba(34,197,94,0.25); }
+  .badge-warn { background: rgba(234,179,8,0.15); color: #fde047; border: 1px solid rgba(234,179,8,0.25); }
+  .badge-run { background: rgba(139,92,246,0.15); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.25); }
+  .badge-add { background: rgba(249,115,22,0.15); color: #fdba74; border: 1px solid rgba(249,115,22,0.25); }
+  .badge-done { background: rgba(0,212,170,0.12); color: #5eead4; border: 1px solid rgba(0,212,170,0.25); }
+
+  .cursor-blink {
+    display: inline-block;
+    width: 7px;
+    height: 14px;
+    background: var(--accent-blue);
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ─── TERMINAL STATUSBAR ─── */
+  .terminal-statusbar {
+    height: 28px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .statusbar-item {
+    font-size: 10.5px;
+    font-family: var(--font-code);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .statusbar-item.green { color: var(--term-green); }
+  .statusbar-item.blue { color: var(--term-blue); }
+  .statusbar-item.yellow { color: var(--term-yellow); }
+
+  .statusbar-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--border-subtle);
+  }
+
+  .statusbar-right { margin-left: auto; }
+
+  /* ─── COMPILE OVERLAY ─── */
+  .compile-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,11,13,0.9);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .compile-overlay.active { display: flex; }
+
+  .compile-modal {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-xl);
+    padding: 40px 50px;
+    text-align: center;
+    min-width: 380px;
+    box-shadow: 0 0 60px rgba(74,158,255,0.15);
+    animation: modal-in 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes modal-in {
+    from { opacity: 0; transform: scale(0.88); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .compile-spinner {
+    width: 60px;
+    height: 60px;
+    border: 2px solid var(--border-subtle);
+    border-top-color: var(--accent-blue);
+    border-right-color: var(--accent-cyan);
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .compile-title {
+    font-family: var(--font-ui);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .compile-stage {
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--accent-cyan);
+    margin-bottom: 20px;
+    min-height: 16px;
+  }
+
+  .compile-bar-wrap {
+    background: var(--bg-card);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .compile-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+    border-radius: 4px;
+    transition: width 0.25s ease;
+    width: 0%;
+  }
+
+  .compile-pct {
+    font-family: var(--font-code);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* scrollbar gutter */
+  .left-panel { scrollbar-gutter: stable; }
+
+  /* responsive note */
+  @media (max-width: 900px) {
+    .workspace { grid-template-columns: 1fr; }
+    .right-panel { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-dots">
+    <div class="dot red"></div>
+    <div class="dot yellow"></div>
+    <div class="dot green"></div>
+  </div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">Stack<span>Forge</span> AI</div>
+  </div>
+  <div class="topbar-tabs">
+    <div class="tab active">architect.config</div>
+    <div class="tab">package.json</div>
+    <div class="tab">next.config.js</div>
+    <div class="tab">.env.local</div>
+  </div>
+  <div class="topbar-right">
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      ready
+    </div>
+    <div class="version-tag">next@15.2.4</div>
+  </div>
+</div>
+
+<!-- WORKSPACE -->
+<div class="workspace">
+
+  <!-- ─── LEFT PANEL ─── -->
+  <div class="left-panel">
+    <div class="panel-header">
+      <div class="panel-label">stack architect</div>
+      <div class="panel-title">Architecture Modules</div>
+      <div class="panel-subtitle">Select integrations to inject into your boilerplate</div>
+    </div>
+
+    <div class="panel-search">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input class="search-input" type="text" placeholder="Filter modules..." id="searchInput" oninput="filterCards()">
+      </div>
+    </div>
+
+    <div class="stack-list" id="stackList">
+
+      <div class="category-label">Auth & Identity</div>
+
+      <div class="stack-card" data-id="supabase-auth" style="--card-accent:#4ade80; --icon-bg:rgba(74,222,128,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">🔐</div>
+          <div class="card-info">
+            <div class="card-name">Supabase Auth Layout</div>
+            <div class="card-desc">OAuth providers, magic links, session management & RLS policies</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#4ade80;border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.06)">supabase</span>
+          <span class="tag" style="color:#63b3ed;border-color:rgba(99,179,237,0.3);background:rgba(99,179,237,0.06)">oauth</span>
+          <span class="tag" style="color:#a78bfa;border-color:rgba(167,139,250,0.3);background:rgba(167,139,250,0.06)">postgres</span>
+        </div>
+      </div>
+
+      <div class="stack-card" data-id="clerk-auth" style="--card-accent:#a78bfa; --icon-bg:rgba(167,139,250,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">🪪</div>
+          <div class="card-info">
+            <div class="card-name">Clerk Authentication</div>
+            <div class="card-desc">Drop-in auth with prebuilt UI components, webhooks & user management</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#a78bfa;border-color:rgba(167,139,250,0.3);background:rgba(167,139,250,0.06)">clerk</span>
+          <span class="tag" style="color:#63b3ed;border-color:rgba(99,179,237,0.3);background:rgba(99,179,237,0.06)">middleware</span>
+        </div>
+      </div>
+
+      <div class="stack-card" data-id="nextauth" style="--card-accent:#fbbf24; --icon-bg:rgba(251,191,36,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">🔑</div>
+          <div class="card-info">
+            <div class="card-name">NextAuth.js v5</div>
+            <div class="card-desc">Session-based auth with adapter support for Prisma, Drizzle & edge runtime</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#fbbf24;border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.06)">next-auth</span>
+          <span class="tag" style="color:#4ade80;border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.06)">jwt</span>
+        </div>
+      </div>
+
+      <div class="category-label">AI & LLM</div>
+
+      <div class="stack-card" data-id="openai-api" style="--card-accent:#4a9eff; --icon-bg:rgba(74,158,255,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">🤖</div>
+          <div class="card-info">
+            <div class="card-name">OpenAI API Endpoint Config</div>
+            <div class="card-desc">Streaming chat completions, function calling & API route scaffolding</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#4a9eff;border-color:rgba(74,158,255,0.3);background:rgba(74,158,255,0.06)">openai</span>
+          <span class="tag" style="color:#00d4aa;border-color:rgba(0,212,170,0.3);background:rgba(0,212,170,0.06)">streaming</span>
+          <span class="tag" style="color:#a78bfa;border-color:rgba(167,139,250,0.3);background:rgba(167,139,250,0.06)">gpt-4o</span>
+        </div>
+      </div>
+
+      <div class="stack-card" data-id="vercel-ai" style="--card-accent:#00d4aa; --icon-bg:rgba(0,212,170,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">⚡</div>
+          <div class="card-info">
+            <div class="card-name">Vercel AI SDK</div>
+            <div class="card-desc">useChat / useCompletion hooks, multi-model support & generative UI</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#00d4aa;border-color:rgba(0,212,170,0.3);background:rgba(0,212,170,0.06)">ai-sdk</span>
+          <span class="tag" style="color:#fbbf24;border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.06)">edge</span>
+          <span class="tag" style="color:#4a9eff;border-color:rgba(74,158,255,0.3);background:rgba(74,158,255,0.06)">rsc</span>
+        </div>
+      </div>
+
+      <div class="stack-card" data-id="langchain" style="--card-accent:#fb923c; --icon-bg:rgba(251,146,60,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">🔗</div>
+          <div class="card-info">
+            <div class="card-name">LangChain.js Pipeline</div>
+            <div class="card-desc">RAG chains, vector retrieval, agents & tool-use orchestration</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#fb923c;border-color:rgba(251,146,60,0.3);background:rgba(251,146,60,0.06)">langchain</span>
+          <span class="tag" style="color:#4a9eff;border-color:rgba(74,158,255,0.3);background:rgba(74,158,255,0.06)">rag</span>
+          <span class="tag" style="color:#4ade80;border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.06)">agents</span>
+        </div>
+      </div>
+
+      <div class="category-label">Payments & Commerce</div>
+
+      <div class="stack-card" data-id="stripe" style="--card-accent:#818cf8; --icon-bg:rgba(129,140,248,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">💳</div>
+          <div class="card-info">
+            <div class="card-name">Stripe Checkout Flow</div>
+            <div class="card-desc">Subscription plans, webhook handlers, customer portal & billing portal</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#818cf8;border-color:rgba(129,140,248,0.3);background:rgba(129,140,248,0.06)">stripe</span>
+          <span class="tag" style="color:#4ade80;border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.06)">webhooks</span>
+          <span class="tag" style="color:#fbbf24;border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.06)">billing</span>
+        </div>
+      </div>
+
+      <div class="stack-card" data-id="lemon" style="--card-accent:#fbbf24; --icon-bg:rgba(251,191,36,0.08);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">🍋</div>
+          <div class="card-info">
+            <div class="card-name">Lemon Squeezy Integration</div>
+            <div class="card-desc">SaaS licensing, license keys, checkout overlay & MRR webhooks</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#fbbf24;border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.06)">lemonsqueezy</span>
+          <span class="tag" style="color:#fb923c;border-color:rgba(251,146,60,0.3);background:rgba(251,146,60,0.06)">saas</span>
+        </div>
+      </div>
+
+      <div class="category-label">Database & ORM</div>
+
+      <div class="stack-card" data-id="prisma" style="--card-accent:#0ea5e9; --icon-bg:rgba(14,165,233,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">🗄️</div>
+          <div class="card-info">
+            <div class="card-name">Prisma ORM + Migrations</div>
+            <div class="card-desc">Type-safe DB client, schema migrations, seeding & connection pooling</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#0ea5e9;border-color:rgba(14,165,233,0.3);background:rgba(14,165,233,0.06)">prisma</span>
+          <span class="tag" style="color:#a78bfa;border-color:rgba(167,139,250,0.3);background:rgba(167,139,250,0.06)">postgresql</span>
+        </div>
+      </div>
+
+      <div class="stack-card" data-id="drizzle" style="--card-accent:#f472b6; --icon-bg:rgba(244,114,182,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">💧</div>
+          <div class="card-info">
+            <div class="card-name">Drizzle ORM + Turso Edge</div>
+            <div class="card-desc">Lightweight ORM with edge runtime support, SQLite & libSQL adapter</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#f472b6;border-color:rgba(244,114,182,0.3);background:rgba(244,114,182,0.06)">drizzle</span>
+          <span class="tag" style="color:#00d4aa;border-color:rgba(0,212,170,0.3);background:rgba(0,212,170,0.06)">turso</span>
+          <span class="tag" style="color:#fbbf24;border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.06)">edge</span>
+        </div>
+      </div>
+
+      <div class="category-label">Infrastructure</div>
+
+      <div class="stack-card" data-id="uploadthing" style="--card-accent:#f97316; --icon-bg:rgba(249,115,22,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">📁</div>
+          <div class="card-info">
+            <div class="card-name">UploadThing File Storage</div>
+            <div class="card-desc">Type-safe file uploads, presigned URLs, image transforms & CDN delivery</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#f97316;border-color:rgba(249,115,22,0.3);background:rgba(249,115,22,0.06)">uploadthing</span>
+          <span class="tag" style="color:#4a9eff;border-color:rgba(74,158,255,0.3);background:rgba(74,158,255,0.06)">s3</span>
+        </div>
+      </div>
+
+      <div class="stack-card" data-id="resend" style="--card-accent:#22c55e; --icon-bg:rgba(34,197,94,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">📧</div>
+          <div class="card-info">
+            <div class="card-name">Resend Email + React Email</div>
+            <div class="card-desc">Transactional emails with React templates, Onboarding & notification flows</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#22c55e;border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.06)">resend</span>
+          <span class="tag" style="color:#63b3ed;border-color:rgba(99,179,237,0.3);background:rgba(99,179,237,0.06)">react-email</span>
+        </div>
+      </div>
+
+      <div class="stack-card" data-id="trpc" style="--card-accent:#2dd4bf; --icon-bg:rgba(45,212,191,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">🔄</div>
+          <div class="card-info">
+            <div class="card-name">tRPC v11 + TanStack Query</div>
+            <div class="card-desc">End-to-end type-safe APIs, React Query integration & subscriptions</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#2dd4bf;border-color:rgba(45,212,191,0.3);background:rgba(45,212,191,0.06)">trpc</span>
+          <span class="tag" style="color:#f472b6;border-color:rgba(244,114,182,0.3);background:rgba(244,114,182,0.06)">tanstack</span>
+        </div>
+      </div>
+
+      <div class="stack-card" data-id="posthog" style="--card-accent:#e879f9; --icon-bg:rgba(232,121,249,0.1);" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-checkbox"><span class="check-mark">✓</span></div>
+          <div class="card-icon">📊</div>
+          <div class="card-info">
+            <div class="card-name">PostHog Analytics</div>
+            <div class="card-desc">Product analytics, feature flags, session recording & A/B testing</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="color:#e879f9;border-color:rgba(232,121,249,0.3);background:rgba(232,121,249,0.06)">posthog</span>
+          <span class="tag" style="color:#4a9eff;border-color:rgba(74,158,255,0.3);background:rgba(74,158,255,0.06)">analytics</span>
+        </div>
+      </div>
+
+    </div><!-- /stack-list -->
+
+    <!-- ACTION ZONE -->
+    <div class="action-zone">
+      <div class="selection-info">
+        <div class="sel-count"><span id="selCount">0</span> modules selected</div>
+        <div class="sel-size" id="selSize">~0 KB</div>
+      </div>
+      <button class="dl-btn" id="dlBtn" onclick="startCompile()">
+        <div class="btn-progress" id="btnProgress"></div>
+        <span id="dlBtnIcon">⬇</span>
+        <span id="dlBtnText">Download Customized Next.js Boilerplate (.zip)</span>
+      </button>
+    </div>
+  </div><!-- /left-panel -->
+
+  <!-- ─── RIGHT PANEL (TERMINAL) ─── -->
+  <div class="right-panel">
+    <div class="terminal-topbar">
+      <div class="terminal-title">
+        <span class="terminal-title-icon">●</span>
+        Terminal
+      </div>
+      <div class="terminal-tabs">
+        <div class="term-tab active">bash</div>
+        <div class="term-tab">output</div>
+        <div class="term-tab">problems</div>
+      </div>
+      <div class="terminal-actions">
+        <div class="term-action" onclick="clearTerminal()">clear</div>
+        <div class="term-action" onclick="copyTerminal()">copy</div>
+      </div>
+    </div>
+
+    <div class="terminal-body" id="terminalBody">
+      <!-- initial boot -->
+    </div>
+
+    <div class="terminal-statusbar">
+      <div class="statusbar-item green">✓ node v22.4.0</div>
+      <div class="statusbar-sep"></div>
+      <div class="statusbar-item blue">npm 10.8.1</div>
+      <div class="statusbar-sep"></div>
+      <div class="statusbar-item yellow">⎇ main</div>
+      <div class="statusbar-sep"></div>
+      <div class="statusbar-item">UTF-8</div>
+      <div class="statusbar-item statusbar-right" id="termLineCount">0 lines</div>
+    </div>
+  </div><!-- /right-panel -->
+
+</div><!-- /workspace -->
+
+<!-- COMPILE OVERLAY -->
+<div class="compile-overlay" id="compileOverlay">
+  <div class="compile-modal">
+    <div class="compile-spinner"></div>
+    <div class="compile-title">Forging Boilerplate</div>
+    <div class="compile-stage" id="compileStage">Initializing build pipeline...</div>
+    <div class="compile-bar-wrap">
+      <div class="compile-bar" id="compileBar"></div>
+    </div>
+    <div class="compile-pct" id="compilePct">0%</div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+const state = {
+  checked: new Set(),
+  lineCount: 0
+};
+
+// ─────────────────────────────────────────────
+//  STACK METADATA
+// ─────────────────────────────────────────────
+const stackData = {
+  'supabase-auth': {
+    size: 84,
+    install: [
+      { type: 'cmd', text: 'npm install @supabase/supabase-js @supabase/ssr' },
+      { type: 'run', text: 'Bootstrapping Supabase Auth layout...' },
+      { type: 'add', file: 'lib/supabase/client.ts', desc: 'browser client singleton' },
+      { type: 'add', file: 'lib/supabase/server.ts', desc: 'server component client' },
+      { type: 'add', file: 'middleware.ts', desc: 'session refresh middleware' },
+      { type: 'add', file: 'app/(auth)/login/page.tsx', desc: 'OAuth + magic link form' },
+      { type: 'add', file: 'app/auth/callback/route.ts', desc: 'auth callback handler' },
+      { type: 'env', vars: ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'] },
+      { type: 'info', text: 'Row Level Security policies scaffolded in /supabase/migrations/' },
+      { type: 'ok', text: 'Supabase Auth layout injected successfully' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing Supabase Auth configuration...' },
+      { type: 'run', text: 'npm uninstall @supabase/supabase-js @supabase/ssr' },
+      { type: 'ok', text: 'Supabase Auth removed' }
+    ]
+  },
+  'clerk-auth': {
+    size: 62,
+    install: [
+      { type: 'cmd', text: 'npm install @clerk/nextjs' },
+      { type: 'run', text: 'Configuring Clerk authentication provider...' },
+      { type: 'add', file: 'middleware.ts', desc: 'clerkMiddleware() with public routes' },
+      { type: 'add', file: 'app/layout.tsx', desc: 'wrapped with <ClerkProvider>' },
+      { type: 'add', file: 'app/(auth)/sign-in/[[...sign-in]]/page.tsx', desc: '<SignIn /> component' },
+      { type: 'add', file: 'app/(auth)/sign-up/[[...sign-up]]/page.tsx', desc: '<SignUp /> component' },
+      { type: 'env', vars: ['NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY', 'CLERK_SECRET_KEY'] },
+      { type: 'info', text: 'Webhook endpoint registered at /api/webhooks/clerk' },
+      { type: 'ok', text: 'Clerk Authentication configured' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing Clerk authentication...' },
+      { type: 'run', text: 'npm uninstall @clerk/nextjs' },
+      { type: 'ok', text: 'Clerk removed' }
+    ]
+  },
+  'nextauth': {
+    size: 48,
+    install: [
+      { type: 'cmd', text: 'npm install next-auth@beta @auth/prisma-adapter' },
+      { type: 'run', text: 'Scaffolding NextAuth.js v5 configuration...' },
+      { type: 'add', file: 'auth.ts', desc: 'NextAuth config & providers' },
+      { type: 'add', file: 'auth.config.ts', desc: 'edge-compatible auth config' },
+      { type: 'add', file: 'app/api/auth/[...nextauth]/route.ts', desc: 'API route handler' },
+      { type: 'env', vars: ['AUTH_SECRET', 'AUTH_GITHUB_ID', 'AUTH_GITHUB_SECRET'] },
+      { type: 'info', text: 'Google, GitHub, Discord providers pre-configured' },
+      { type: 'ok', text: 'NextAuth.js v5 injected' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing NextAuth.js...' },
+      { type: 'run', text: 'npm uninstall next-auth @auth/prisma-adapter' },
+      { type: 'ok', text: 'NextAuth removed' }
+    ]
+  },
+  'openai-api': {
+    size: 36,
+    install: [
+      { type: 'cmd', text: 'npm install openai' },
+      { type: 'run', text: 'Initializing OpenAI routing configuration...' },
+      { type: 'add', file: 'lib/openai.ts', desc: 'OpenAI client singleton' },
+      { type: 'add', file: 'app/api/chat/route.ts', desc: 'streaming chat completions endpoint' },
+      { type: 'add', file: 'app/api/completions/route.ts', desc: 'text completions endpoint' },
+      { type: 'add', file: 'lib/openai/tokens.ts', desc: 'token counting utilities' },
+      { type: 'env', vars: ['OPENAI_API_KEY', 'OPENAI_MODEL'] },
+      { type: 'info', text: 'Rate limiting middleware applied to /api/chat' },
+      { type: 'info', text: 'Streaming via ReadableStream with SSE transport' },
+      { type: 'ok', text: 'OpenAI API endpoint configuration complete' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing OpenAI configuration...' },
+      { type: 'run', text: 'npm uninstall openai' },
+      { type: 'ok', text: 'OpenAI config removed' }
+    ]
+  },
+  'vercel-ai': {
+    size: 52,
+    install: [
+      { type: 'cmd', text: 'npm install ai @ai-sdk/openai @ai-sdk/anthropic' },
+      { type: 'run', text: 'Setting up Vercel AI SDK with RSC support...' },
+      { type: 'add', file: 'app/api/chat/route.ts', desc: 'streamText() handler' },
+      { type: 'add', file: 'app/actions.ts', desc: 'server actions with streamUI()' },
+      { type: 'add', file: 'components/chat.tsx', desc: 'useChat() hook integration' },
+      { type: 'info', text: 'Multi-provider support: OpenAI, Anthropic, Mistral' },
+      { type: 'info', text: 'Generative UI scaffolded with React Server Components' },
+      { type: 'ok', text: 'Vercel AI SDK configured' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing Vercel AI SDK...' },
+      { type: 'run', text: 'npm uninstall ai @ai-sdk/openai @ai-sdk/anthropic' },
+      { type: 'ok', text: 'AI SDK removed' }
+    ]
+  },
+  'langchain': {
+    size: 120,
+    install: [
+      { type: 'cmd', text: 'npm install langchain @langchain/openai @langchain/community' },
+      { type: 'cmd', text: 'npm install @pinecone-database/pinecone' },
+      { type: 'run', text: 'Scaffolding LangChain.js RAG pipeline...' },
+      { type: 'add', file: 'lib/langchain/chains.ts', desc: 'conversational retrieval chain' },
+      { type: 'add', file: 'lib/langchain/embeddings.ts', desc: 'OpenAI embeddings config' },
+      { type: 'add', file: 'lib/langchain/vectorstore.ts', desc: 'Pinecone vector store adapter' },
+      { type: 'add', file: 'app/api/rag/route.ts', desc: 'RAG query endpoint' },
+      { type: 'env', vars: ['PINECONE_API_KEY', 'PINECONE_INDEX', 'PINECONE_ENVIRONMENT'] },
+      { type: 'info', text: 'Document loaders: PDF, CSV, GitHub, Notion pre-configured' },
+      { type: 'ok', text: 'LangChain.js pipeline injected' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing LangChain pipeline...' },
+      { type: 'run', text: 'npm uninstall langchain @langchain/openai @langchain/community' },
+      { type: 'ok', text: 'LangChain removed' }
+    ]
+  },
+  'stripe': {
+    size: 78,
+    install: [
+      { type: 'cmd', text: 'npm install stripe @stripe/stripe-js' },
+      { type: 'run', text: 'Configuring Stripe Checkout flow...' },
+      { type: 'add', file: 'lib/stripe.ts', desc: 'Stripe server client + types' },
+      { type: 'add', file: 'lib/stripe/plans.ts', desc: 'pricing plan definitions' },
+      { type: 'add', file: 'app/api/stripe/checkout/route.ts', desc: 'checkout session creator' },
+      { type: 'add', file: 'app/api/stripe/portal/route.ts', desc: 'billing portal redirect' },
+      { type: 'add', file: 'app/api/webhooks/stripe/route.ts', desc: 'webhook event handler' },
+      { type: 'add', file: 'app/(dashboard)/billing/page.tsx', desc: 'subscription management UI' },
+      { type: 'env', vars: ['STRIPE_SECRET_KEY', 'STRIPE_PUBLISHABLE_KEY', 'STRIPE_WEBHOOK_SECRET'] },
+      { type: 'info', text: 'Events handled: checkout.session.completed, invoice.paid, customer.subscription.deleted' },
+      { type: 'ok', text: 'Stripe Checkout flow configured' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing Stripe integration...' },
+      { type: 'run', text: 'npm uninstall stripe @stripe/stripe-js' },
+      { type: 'ok', text: 'Stripe removed' }
+    ]
+  },
+  'lemon': {
+    size: 44,
+    install: [
+      { type: 'cmd', text: 'npm install @lemonsqueezy/lemonsqueezy.js' },
+      { type: 'run', text: 'Setting up Lemon Squeezy integration...' },
+      { type: 'add', file: 'lib/lemonsqueezy.ts', desc: 'LS client configuration' },
+      { type: 'add', file: 'app/api/webhooks/lemonsqueezy/route.ts', desc: 'webhook signature verification' },
+      { type: 'add', file: 'app/(pricing)/pricing/page.tsx', desc: 'pricing page with checkout overlay' },
+      { type: 'env', vars: ['LEMONSQUEEZY_API_KEY', 'LEMONSQUEEZY_STORE_ID', 'LEMONSQUEEZY_WEBHOOK_SECRET'] },
+      { type: 'ok', text: 'Lemon Squeezy integration configured' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing Lemon Squeezy...' },
+      { type: 'run', text: 'npm uninstall @lemonsqueezy/lemonsqueezy.js' },
+      { type: 'ok', text: 'Lemon Squeezy removed' }
+    ]
+  },
+  'prisma': {
+    size: 96,
+    install: [
+      { type: 'cmd', text: 'npm install prisma @prisma/client' },
+      { type: 'cmd', text: 'npx prisma init --datasource-provider postgresql' },
+      { type: 'run', text: 'Generating Prisma client & scaffolding schema...' },
+      { type: 'add', file: 'prisma/schema.prisma', desc: 'User, Account, Session models' },
+      { type: 'add', file: 'lib/db.ts', desc: 'PrismaClient singleton (global)' },
+      { type: 'add', file: 'prisma/seed.ts', desc: 'database seed script' },
+      { type: 'run', text: 'npx prisma generate' },
+      { type: 'run', text: 'npx prisma migrate dev --name init' },
+      { type: 'env', vars: ['DATABASE_URL', 'DIRECT_URL'] },
+      { type: 'info', text: 'Connection pooling configured via Prisma Accelerate' },
+      { type: 'ok', text: 'Prisma ORM ready — 3 migrations applied' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing Prisma ORM...' },
+      { type: 'run', text: 'npm uninstall prisma @prisma/client' },
+      { type: 'ok', text: 'Prisma removed' }
+    ]
+  },
+  'drizzle': {
+    size: 58,
+    install: [
+      { type: 'cmd', text: 'npm install drizzle-orm @libsql/client' },
+      { type: 'cmd', text: 'npm install -D drizzle-kit' },
+      { type: 'run', text: 'Initializing Drizzle ORM with Turso edge database...' },
+      { type: 'add', file: 'lib/db/index.ts', desc: 'drizzle client with libSQL' },
+      { type: 'add', file: 'lib/db/schema.ts', desc: 'users, sessions tables' },
+      { type: 'add', file: 'drizzle.config.ts', desc: 'migration configuration' },
+      { type: 'run', text: 'npx drizzle-kit generate' },
+      { type: 'run', text: 'npx drizzle-kit migrate' },
+      { type: 'env', vars: ['TURSO_CONNECTION_URL', 'TURSO_AUTH_TOKEN'] },
+      { type: 'ok', text: 'Drizzle ORM + Turso edge DB configured' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing Drizzle ORM...' },
+      { type: 'run', text: 'npm uninstall drizzle-orm @libsql/client drizzle-kit' },
+      { type: 'ok', text: 'Drizzle removed' }
+    ]
+  },
+  'uploadthing': {
+    size: 42,
+    install: [
+      { type: 'cmd', text: 'npm install uploadthing @uploadthing/react' },
+      { type: 'run', text: 'Scaffolding UploadThing file router...' },
+      { type: 'add', file: 'app/api/uploadthing/core.ts', desc: 'file router & permissions' },
+      { type: 'add', file: 'app/api/uploadthing/route.ts', desc: 'Next.js route handler' },
+      { type: 'add', file: 'lib/uploadthing.ts', desc: 'client-side helpers' },
+      { type: 'add', file: 'components/upload-button.tsx', desc: '<UploadButton /> component' },
+      { type: 'env', vars: ['UPLOADTHING_SECRET', 'UPLOADTHING_APP_ID'] },
+      { type: 'info', text: 'Max file size: 4MB images, 16MB video, 512MB documents' },
+      { type: 'ok', text: 'UploadThing storage configured' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing UploadThing...' },
+      { type: 'run', text: 'npm uninstall uploadthing @uploadthing/react' },
+      { type: 'ok', text: 'UploadThing removed' }
+    ]
+  },
+  'resend': {
+    size: 38,
+    install: [
+      { type: 'cmd', text: 'npm install resend @react-email/components react-email' },
+      { type: 'run', text: 'Configuring Resend transactional email service...' },
+      { type: 'add', file: 'lib/email.ts', desc: 'Resend client singleton' },
+      { type: 'add', file: 'emails/welcome.tsx', desc: 'welcome onboarding email template' },
+      { type: 'add', file: 'emails/reset-password.tsx', desc: 'password reset email' },
+      { type: 'add', file: 'emails/notification.tsx', desc: 'notification digest template' },
+      { type: 'add', file: 'app/api/email/send/route.ts', desc: 'email dispatch endpoint' },
+      { type: 'env', vars: ['RESEND_API_KEY', 'RESEND_FROM_EMAIL'] },
+      { type: 'ok', text: 'Resend + React Email configured' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing Resend...' },
+      { type: 'run', text: 'npm uninstall resend @react-email/components react-email' },
+      { type: 'ok', text: 'Resend removed' }
+    ]
+  },
+  'trpc': {
+    size: 66,
+    install: [
+      { type: 'cmd', text: 'npm install @trpc/server @trpc/client @trpc/react-query @trpc/next' },
+      { type: 'cmd', text: 'npm install @tanstack/react-query superjson zod' },
+      { type: 'run', text: 'Scaffolding tRPC v11 with TanStack Query...' },
+      { type: 'add', file: 'server/trpc.ts', desc: 'tRPC init & context factory' },
+      { type: 'add', file: 'server/routers/_app.ts', desc: 'root app router' },
+      { type: 'add', file: 'server/routers/user.ts', desc: 'user CRUD procedures' },
+      { type: 'add', file: 'app/api/trpc/[trpc]/route.ts', desc: 'Next.js adapter' },
+      { type: 'add', file: 'lib/trpc/client.ts', desc: 'client-side tRPC hooks' },
+      { type: 'info', text: 'Zod schema validation on all procedures' },
+      { type: 'ok', text: 'tRPC v11 + TanStack Query configured' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing tRPC...' },
+      { type: 'run', text: 'npm uninstall @trpc/server @trpc/client @trpc/react-query @trpc/next' },
+      { type: 'ok', text: 'tRPC removed' }
+    ]
+  },
+  'posthog': {
+    size: 34,
+    install: [
+      { type: 'cmd', text: 'npm install posthog-js posthog-node' },
+      { type: 'run', text: 'Integrating PostHog product analytics...' },
+      { type: 'add', file: 'lib/posthog.ts', desc: 'server-side PostHog client' },
+      { type: 'add', file: 'providers/posthog-provider.tsx', desc: 'client-side PostHog provider' },
+      { type: 'add', file: 'app/api/posthog/feature-flags/route.ts', desc: 'server-side flag evaluation' },
+      { type: 'env', vars: ['NEXT_PUBLIC_POSTHOG_KEY', 'NEXT_PUBLIC_POSTHOG_HOST'] },
+      { type: 'info', text: 'Session recording & heatmaps enabled' },
+      { type: 'info', text: 'Feature flags wired to user context' },
+      { type: 'ok', text: 'PostHog analytics configured' }
+    ],
+    remove: [
+      { type: 'warn', text: 'Removing PostHog...' },
+      { type: 'run', text: 'npm uninstall posthog-js posthog-node' },
+      { type: 'ok', text: 'PostHog removed' }
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────
+//  TERMINAL ENGINE
+// ─────────────────────────────────────────────
+const term = document.getElementById('terminalBody');
+let lineQueue = [];
+let isWriting = false;
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderLine(entry) {
+  const div = document.createElement('div');
+  div.className = 'term-line';
+
+  if (!entry) {
+    div.classList.add('empty');
+    return div;
+  }
+
+  const { kind, text } = entry;
+
+  switch (kind) {
+    case 'boot':
+      div.innerHTML = `<span class="term-comment"># ${escHtml(text)}</span>`;
+      break;
+    case 'prompt':
+      div.innerHTML = `<span class="term-prompt">❯ </span><span class="term-path">~/project</span><span class="term-branch"> (main)</span><span class="term-muted"> $ </span><span class="term-cmd">${escHtml(text)}</span>`;
+      break;
+    case 'cmd':
+      div.innerHTML = `<span class="term-prompt">❯ </span><span class="term-path">~/project</span><span class="term-branch"> (main)</span><span class="term-muted"> $ </span><span class="term-pkg">${escHtml(text)}</span>`;
+      break;
+    case 'run':
+      div.innerHTML = `  <span class="term-badge badge-run">RUN</span> <span class="term-highlight">${escHtml(text)}</span>`;
+      break;
+    case 'add':
+      div.innerHTML = `  <span class="term-badge badge-add">ADD</span> <span class="term-success">${escHtml(entry.file)}</span> <span class="term-muted">← ${escHtml(entry.desc)}</span>`;
+      break;
+    case 'env':
+      const envVars = entry.vars.map(v => `<span class="term-warn">${escHtml(v)}</span>`).join('<span class="term-muted">, </span>');
+      div.innerHTML = `  <span class="term-badge badge-info">ENV</span> ${envVars}`;
+      break;
+    case 'info':
+      div.innerHTML = `  <span class="term-badge badge-info">INFO</span> <span class="term-info">${escHtml(text)}</span>`;
+      break;
+    case 'warn':
+      div.innerHTML = `  <span class="term-badge badge-warn">WARN</span> <span class="term-warn">${escHtml(text)}</span>`;
+      break;
+    case 'ok':
+      div.innerHTML = `  <span class="term-badge badge-ok"> OK </span> <span class="term-success">${escHtml(text)}</span>`;
+      break;
+    case 'section':
+      div.innerHTML = `<span class="term-section">${escHtml(text)}</span>`;
+      break;
+    case 'compiled':
+      div.innerHTML = `  <span class="term-badge badge-done">DONE</span> <span class="term-highlight">${escHtml(text)}</span>`;
+      break;
+    default:
+      div.innerHTML = `<span class="term-muted">${escHtml(text)}</span>`;
+  }
+  return div;
+}
+
+function processQueue() {
+  if (lineQueue.length === 0) { isWriting = false; return; }
+  isWriting = true;
+  const entry = lineQueue.shift();
+  const el = renderLine(entry);
+  term.appendChild(el);
+  state.lineCount++;
+  document.getElementById('termLineCount').textContent = `${state.lineCount} lines`;
+  term.scrollTop = term.scrollHeight;
+  setTimeout(processQueue, entry ? 55 : 20);
+}
+
+function enqueueLines(lines) {
+  lineQueue.push(...lines);
+  if (!isWriting) processQueue();
+}
+
+function termWrite(lines) { enqueueLines(lines); }
+
+// ─────────────────────────────────────────────
+//  BOOT SEQUENCE
+// ─────────────────────────────────────────────
+function bootTerminal() {
+  const bootLines = [
+    { kind: 'boot', text: 'StackForge AI — Next.js 15 Boilerplate Architect v2.4.1' },
+    { kind: 'boot', text: 'Session started at ' + new Date().toLocaleTimeString() },
+    null,
+    { kind: 'section', text: '⚡ Workspace initialized — select architecture modules to begin' },
+    null,
+    { kind: 'prompt', text: 'ls -la ./project' },
+    { kind: 'muted', text: 'drwxr-xr-x  app/       ← Next.js 15 App Router' },
+    { kind: 'muted', text: 'drwxr-xr-x  components/' },
+    { kind: 'muted', text: 'drwxr-xr-x  lib/' },
+    { kind: 'muted', text: '-rw-r--r--  package.json    (next@15.2.4, react@19, typescript@5.4)' },
+    { kind: 'muted', text: '-rw-r--r--  next.config.js' },
+    { kind: 'muted', text: '-rw-r--r--  tailwind.config.ts' },
+    { kind: 'muted', text: '-rw-r--r--  tsconfig.json' },
+    null,
+    { kind: 'info', text: 'Base stack: Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui' },
+    { kind: 'info', text: 'Target: Vercel edge deployment · Node.js 22 · App Router architecture' },
+    null,
+  ];
+  termWrite(bootLines);
+}
+
+// ─────────────────────────────────────────────
+//  CARD TOGGLE
+// ─────────────────────────────────────────────
+function toggleCard(card) {
+  const id = card.dataset.id;
+  const isChecked = card.classList.toggle('checked');
+  const data = stackData[id];
+  if (!data) return;
+
+  const name = card.querySelector('.card-name').textContent;
+
+  if (isChecked) {
+    state.checked.add(id);
+    const lines = [
+      { kind: 'section', text: `▸ Injecting: ${name}` },
+    ];
+    data.install.forEach(step => {
+      if (step.type === 'add') lines.push({ kind: 'add', file: step.file, desc: step.desc });
+      else if (step.type === 'env') lines.push({ kind: 'env', vars: step.vars });
+      else lines.push({ kind: step.type, text: step.text });
+    });
+    lines.push(null);
+    termWrite(lines);
+  } else {
+    state.checked.delete(id);
+    const lines = [
+      { kind: 'section', text: `▸ Removing: ${name}` },
+    ];
+    data.remove.forEach(step => {
+      lines.push({ kind: step.type, text: step.text });
+    });
+    lines.push(null);
+    termWrite(lines);
+  }
+
+  updateSelectionInfo();
+}
+
+// ─────────────────────────────────────────────
+//  SELECTION INFO
+// ─────────────────────────────────────────────
+function updateSelectionInfo() {
+  const count = state.checked.size;
+  let totalSize = 0;
+  state.checked.forEach(id => {
+    if (stackData[id]) totalSize += stackData[id].size;
+  });
+  // base boilerplate
+  totalSize += 210;
+
+  document.getElementById('selCount').textContent = count;
+
+  const kb = totalSize;
+  const display = kb >= 1000 ? `~${(kb/1000).toFixed(1)} MB` : `~${kb} KB`;
+  document.getElementById('selSize').textContent = display;
+}
+
+// ─────────────────────────────────────────────
+//  SEARCH / FILTER
+// ─────────────────────────────────────────────
+function filterCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.stack-card').forEach(card => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = text.includes(q) ? '' : 'none';
+  });
+  document.querySelectorAll('.category-label').forEach(label => {
+    const next = label.nextElementSibling;
+    let visible = false;
+    let el = label.nextElementSibling;
+    while (el && !el.classList.contains('category-label')) {
+      if (el.style.display !== 'none') visible = true;
+      el = el.nextElementSibling;
+    }
+    label.style.display = visible ? '' : 'none';
+  });
+}
+
+// ─────────────────────────────────────────────
+//  COMPILE ANIMATION
+// ─────────────────────────────────────────────
+const compileStages = [
+  'Resolving dependency graph...',
+  'Bundling TypeScript source files...',
+  'Applying environment variables...',
+  'Generating Next.js configuration...',
+  'Running prisma generate...',
+  'Compiling Tailwind stylesheets...',
+  'Tree-shaking unused modules...',
+  'Optimizing route segments...',
+  'Generating .env.example...',
+  'Creating README.md...',
+  'Writing ARCHITECTURE.md...',
+  'Zipping project files...',
+  'Verifying bundle integrity...',
+  'Build complete ✓',
+];
+
+function startCompile() {
+  if (state.checked.size === 0) {
+    termWrite([
+      { kind: 'warn', text: 'No modules selected — please select at least one architecture module' },
+      null
+    ]);
+    return;
+  }
+
+  const overlay = document.getElementById('compileOverlay');
+  const bar = document.getElementById('compileBar');
+  const pct = document.getElementById('compilePct');
+  const stage = document.getElementById('compileStage');
+  const btn = document.getElementById('dlBtn');
+  const btnText = document.getElementById('dlBtnText');
+  const btnIcon = document.getElementById('dlBtnIcon');
+
+  overlay.classList.add('active');
+  btn.classList.add('compiling');
+
+  // terminal compile log
+  const mods = Array.from(state.checked).map(id => {
+    const card = document.querySelector(`[data-id="${id}"] .card-name`);
+    return card ? card.textContent : id;
+  });
+
+  termWrite([
+    { kind: 'section', text: '⚙  Building customized Next.js boilerplate...' },
+    { kind: 'info', text: `Modules: ${mods.join(', ')}` },
+    null
+  ]);
+
+  let progress = 0;
+  let stageIdx = 0;
+
+  const interval = setInterval(() => {
+    progress += 100 / compileStages.length;
+    if (progress > 100) progress = 100;
+
+    bar.style.width = progress + '%';
+    pct.textContent = Math.round(progress) + '%';
+
+    if (stageIdx < compileStages.length) {
+      const s = compileStages[stageIdx];
+      stage.textContent = s;
+      termWrite([{ kind: 'run', text: s }]);
+      stageIdx++;
+    }
+
+    if (progress >= 100) {
+      clearInterval(interval);
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        btn.classList.remove('compiling');
+        btn.classList.add('done');
+        btnIcon.textContent = '✓';
+        btnText.textContent = 'Boilerplate ready — downloading...';
+
+        termWrite([
+          null,
+          { kind: 'compiled', text: `stackforge-boilerplate-custom.zip — ${state.checked.size} modules bundled` },
+          { kind: 'ok', text: 'All type checks passed · 0 errors · 0 warnings' },
+          { kind: 'ok', text: 'Download initiated' },
+          null,
+          { kind: 'boot', text: 'Run: cd stackforge-boilerplate && npm install && npm run dev' },
+          null
+        ]);
+
+        triggerDownload();
+
+        setTimeout(() => {
+          btn.classList.remove('done');
+          btnIcon.textContent = '⬇';
+          btnText.textContent = 'Download Customized Next.js Boilerplate (.zip)';
+        }, 4000);
+      }, 600);
+    }
+  }, 300);
+}
+
+// ─────────────────────────────────────────────
+//  MOCK DOWNLOAD
+// ─────────────────────────────────────────────
+function triggerDownload() {
+  // Generate a minimal README as the "zip" file for demo
+  const mods = Array.from(state.checked).map(id => {
+    const card = document.querySelector(`[data-id="${id}"] .card-name`);
+    return card ? card.textContent : id;
+  });
+
+  const content = `# StackForge Boilerplate — Custom Build
+Generated by StackForge AI at ${new Date().toLocaleString()}
+
+## Included Modules
+${mods.map(m => `- ${m}`).join('\n')}
+
+## Base Stack
+- Next.js 15 (App Router)
+- React 19
+- TypeScript 5.4
+- Tailwind CSS 4
+- shadcn/ui
+
+## Getting Started
+\`\`\`bash
+npm install
+cp .env.example .env.local
+# Fill in your environment variables
+npm run dev
+\`\`\`
+
+## Environment Variables
+See .env.example for all required variables.
+
+Built with ❤ by StackForge AI
+`;
+
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'stackforge-boilerplate-custom.zip';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ─────────────────────────────────────────────
+//  TERMINAL ACTIONS
+// ─────────────────────────────────────────────
+function clearTerminal() {
+  term.innerHTML = '';
+  state.lineCount = 0;
+  document.getElementById('termLineCount').textContent = '0 lines';
+  lineQueue = [];
+  isWriting = false;
+}
+
+function copyTerminal() {
+  const text = term.innerText;
+  navigator.clipboard.writeText(text).catch(() => {});
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+bootTerminal();
+updateSelectionInfo();
+</script>
+</body>
+</html>
